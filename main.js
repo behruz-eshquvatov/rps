@@ -58,12 +58,12 @@ class Rules{
     }
     apply_matchups(cards) {
         const len = cards.length
-        const span = (len - 1) / 2
+        const s = (len - 1) / 2
         cards.forEach((card, idx) => {
             const beats = []
             const losesTo = []
 
-            for (let step = 1; step <= span; step++) {
+            for (let step = 1; step <= s; step++) {
                 const next = (idx + step) % len
                 const prev = (idx - step + len) % len
                 beats.push(cards[prev])
