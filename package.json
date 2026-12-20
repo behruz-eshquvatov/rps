@@ -1,0 +1,12 @@
+{
+  "name": "rps-game",
+  "private": true,
+  "scripts": {
+    "build": "tailwindcss -i ./tailwind.css -o ./styles.css --minify",
+    "dev": "tailwindcss -i ./tailwind.css -o ./styles.css --watch"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "tailwindcss": "^4.3.5"
+  }
+}

@@ -1,0 +1,19 @@
+@import "tailwindcss" source(none);
+@source "./index.html";
+@source "./main.js";
+
+@theme {
+  --color-sand: #d9b99b;
+  --color-surface: #f2e3d0;
+  --color-surface-alt: #c7a07d;
+  --color-ink: #2b1a10;
+  --color-selected: #ffe3b8;
+  --color-win: #4b7f52;
+  --font-pixel: "Pixelify Sans", sans-serif;
+}
+
+@layer base {
+  :focus-visible {
+    @apply outline-3 outline-offset-5 outline-win;
+  }
+}

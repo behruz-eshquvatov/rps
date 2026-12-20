@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Non-Transitive RPS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+            href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400..700&display=swap"
+            rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="flex min-h-screen items-stretch justify-center bg-sand p-6 font-pixel text-ink">
+<main class="flex min-h-[calc(100dvh_-_48px)] w-full flex-col gap-7 text-center">
+    <header class="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center gap-6 border-b-3 border-ink pb-6 max-[640px]:grid-cols-[1fr_auto] max-[640px]:gap-5">
+        <h1 class="text-left text-[clamp(1.4rem,3vw,2.5rem)] font-bold tracking-[2px]"># RPS Game</h1>
+    <div class="border-3 border-ink bg-surface px-5 py-4 shadow-[6px_6px_0_0_#3a2415] max-[640px]:col-span-full max-[640px]:row-start-2 flex flex-wrap justify-center gap-6 text-[1.2rem]" aria-live="polite">
+        <span>Rounds left: <strong id="rounds-left">3</strong></span>
+        <span>Wins: <strong id="wins-count">0</strong></span>
+        <span>Losses: <strong id="losses-count">0</strong></span>
+    </div>
+        <button class="border-3 border-ink px-[22px] py-3 text-[1.15rem] font-semibold uppercase shadow-[4px_4px_0_0_#3a2415] cursor-pointer transition-[transform,box-shadow] duration-[60ms] ease-[steps(2)] active:translate-[2px] active:shadow-[2px_2px_0_0_#3a2415] disabled:opacity-45 disabled:cursor-not-allowed aria-pressed:bg-selected aria-pressed:outline-2 aria-pressed:outline-win bg-surface-alt justify-self-end max-[640px]:col-start-2 max-[640px]:row-start-1" type="button" id="btn-settings">Settings</button>
+    </header>
+
+
+    <div class="grid flex-1 grid-cols-1 gap-7 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <div class="flex min-w-0 flex-col gap-7">
+    <section class="w-full shrink-0" aria-labelledby="bot-title">
+        <h2 class="mb-3.5 flex items-center justify-center gap-3 text-[1.4rem] font-bold" id="bot-title"><img class="size-12 rounded-full border-3 border-ink" src="assets/bot.png" alt="" /> Bot</h2>
+        <div class="mx-auto flex w-full max-w-[900px] flex-wrap justify-center gap-5 py-4 max-[480px]:gap-3" id="bot-board"></div>
+    </section>
+    <section class="flex min-h-[180px] flex-1 items-center justify-center gap-7 py-4 max-[480px]:gap-4" aria-label="Selected cards" aria-live="polite">
+        <div class="flex min-h-[280px] w-full max-w-[620px] items-center justify-center gap-7 bg-[url('assets/wooden_board.png')] bg-size-[100%_100%] bg-center bg-no-repeat px-8 py-11 max-[480px]:min-h-[220px] max-[480px]:gap-4 max-[480px]:px-4 max-[480px]:py-8">
+        <div><p class="mb-3 text-[1.15rem] text-white">Bot</p><div class="card flex w-[160px] min-w-0 min-h-[110px] shrink-0 basis-[160px] items-center justify-center border-3 border-ink bg-selected px-6 py-5 shadow-[6px_6px_0_0_#3a2415] [overflow-wrap:anywhere] data-[selected=true]:bg-selected max-[480px]:w-[90px] max-[480px]:basis-[90px] max-[480px]:min-h-20 max-[480px]:p-3 text-2xl uppercase" id="bot-choice">?</div></div>
+        <span class="text-2xl font-bold text-white">VS</span>
+        <div><p class="mb-3 text-[1.15rem] text-white">Player</p><div class="card flex w-[160px] min-w-0 min-h-[110px] shrink-0 basis-[160px] items-center justify-center border-3 border-ink bg-selected px-6 py-5 shadow-[6px_6px_0_0_#3a2415] [overflow-wrap:anywhere] data-[selected=true]:bg-selected max-[480px]:w-[90px] max-[480px]:basis-[90px] max-[480px]:min-h-20 max-[480px]:p-3 text-2xl uppercase" id="player-choice">?</div></div>
+        </div>
+    </section>
+    <section class="w-full shrink-0" aria-labelledby="player-title">
+        <div class="mx-auto flex w-full max-w-[900px] flex-wrap justify-center gap-5 py-4 max-[480px]:gap-3" id="card-board"></div>
+        <h2 class="mb-3.5 flex items-center justify-center gap-3 text-[1.4rem] font-bold" id="player-title"><img class="size-12 rounded-full border-3 border-ink" src="assets/player.png" alt="" /> Player</h2>
+        <p class="text-[1.2rem]">Pick your move</p>
+    </section>
+        </div>
+        <div class="flex min-w-0 flex-col gap-7 self-start">
+        <aside class="min-w-0 border-3 border-ink bg-surface p-5 text-left shadow-[6px_6px_0_0_#3a2415]" aria-labelledby="fair-play-title">
+            <h2 class="text-2xl font-bold" id="fair-play-title">Fair play</h2>
+            <p class="mt-1 text-sm">HMAC-SHA-256</p>
+            <p class="mt-4 leading-normal">The bot locks in its move before you choose. Its key is revealed after you play.</p>
+            <dl class="mt-5 space-y-5">
+                <div>
+                    <dt class="mb-2 font-semibold">Commitment</dt>
+                    <dd><code class="block select-all border-2 border-ink/20 bg-[#fff4e5] p-3 font-mono text-xs leading-relaxed [overflow-wrap:anywhere]" id="commitment"></code></dd>
+                </div>
+            </dl>
+            <dl class="mt-5 space-y-5 border-t-2 border-ink/20 pt-5" id="round-proof" aria-live="polite" hidden>
+                <div>
+                    <dt class="text-sm">Round result</dt>
+                    <dd class="text-xl font-bold" id="proof-result"></dd>
+                </div>
+                <div>
+                    <dt class="text-sm">Bot move (signed message)</dt>
+                    <dd class="mt-1 font-mono text-sm [overflow-wrap:anywhere]" id="proof-message"></dd>
+                </div>
+                <div>
+                    <dt class="mb-2 font-semibold">Revealed key (hex)</dt>
+                    <dd><code class="block select-all border-2 border-ink/20 bg-[#fff4e5] p-3 font-mono text-xs leading-relaxed [overflow-wrap:anywhere]" id="proof-key"></code></dd>
+                </div>
+                <div>
+                    <dt class="text-sm">Verification</dt>
+                    <dd class="mt-1 font-semibold data-[verified=true]:text-win data-[verified=false]:text-red-800" id="proof-verification"></dd>
+                </div>
+            </dl>
+        <button class="border-3 border-ink bg-surface px-[22px] py-3 text-[1.15rem] font-semibold uppercase shadow-[4px_4px_0_0_#3a2415] cursor-pointer transition-[transform,box-shadow] duration-[60ms] ease-[steps(2)] active:translate-[2px] active:shadow-[2px_2px_0_0_#3a2415] disabled:opacity-45 disabled:cursor-not-allowed aria-pressed:bg-selected aria-pressed:outline-2 aria-pressed:outline-win mt-6 w-full" type="button" id="btn-next-round" disabled>Next round</button>
+        </aside>
+        <aside class="min-w-0 border-3 border-ink bg-surface p-5 text-left shadow-[6px_6px_0_0_#3a2415]" aria-labelledby="move-helper-title">
+            <h2 class="text-2xl font-bold" id="move-helper-title">Move helper</h2>
+            <p class="mt-2 leading-normal" id="chat-hint">Choose a card to see its matchups.</p>
+            <div class="mt-4 flex flex-wrap gap-2" id="chat-cards" aria-label="Ask about a card"></div>
+            <div class="mt-5 max-h-64 space-y-3 overflow-y-auto overscroll-contain pr-1" id="chat-messages" role="log" aria-label="Move helper conversation" aria-live="polite" aria-relevant="additions"></div>
+        </aside>
+        </div>
+    </div>
+
+</main>
+<dialog class="m-auto max-h-[calc(100dvh_-_40px)] w-[calc(100%_-_40px)] max-w-[520px] overflow-y-auto border-3 border-ink bg-surface p-7 text-ink shadow-[8px_8px_0_0_#3a2415] backdrop:bg-ink/55 [&_p]:mt-5 [&_p]:leading-normal [&_h3]:mt-5 [&_h3]:font-bold [&_h2]:text-2xl [&_h2]:font-bold" id="settings-dialog" aria-labelledby="settings-title">
+    <div class="flex items-center justify-between">
+        <h2 id="settings-title">Settings</h2>
+        <button class="border-3 border-ink bg-surface px-[22px] py-3 text-[1.15rem] font-semibold uppercase shadow-[4px_4px_0_0_#3a2415] cursor-pointer transition-[transform,box-shadow] duration-[60ms] ease-[steps(2)] active:translate-[2px] active:shadow-[2px_2px_0_0_#3a2415] disabled:opacity-45 disabled:cursor-not-allowed aria-pressed:bg-selected aria-pressed:outline-2 aria-pressed:outline-win" id="btn-close" aria-label="Close settings">×</button>
+    </div>
+    <p>Customize your deck</p>
+    <p id="card-count" aria-live="polite"></p>
+    <h3>Rounds</h3>
+    <div class="my-4 flex flex-wrap items-center gap-3">
+        <button class="border-3 border-ink bg-surface px-[22px] py-3 text-[1.15rem] font-semibold uppercase shadow-[4px_4px_0_0_#3a2415] cursor-pointer transition-[transform,box-shadow] duration-[60ms] ease-[steps(2)] active:translate-[2px] active:shadow-[2px_2px_0_0_#3a2415] disabled:opacity-45 disabled:cursor-not-allowed aria-pressed:bg-selected aria-pressed:outline-2 aria-pressed:outline-win" type="button" id="rounds-decrement" aria-label="Decrease rounds">−2</button>
+        <input class="w-20 border-2 border-ink bg-[#fff4e5] p-2.5 text-center" id="rounds-input" type="number" aria-label="Rounds" />
+        <button class="border-3 border-ink bg-surface px-[22px] py-3 text-[1.15rem] font-semibold uppercase shadow-[4px_4px_0_0_#3a2415] cursor-pointer transition-[transform,box-shadow] duration-[60ms] ease-[steps(2)] active:translate-[2px] active:shadow-[2px_2px_0_0_#3a2415] disabled:opacity-45 disabled:cursor-not-allowed aria-pressed:bg-selected aria-pressed:outline-2 aria-pressed:outline-win" type="button" id="rounds-increment" aria-label="Increase rounds">+2</button>
+    </div>
+    <h3>Edit cards</h3>
+    <p id="deck-help">Select a card to change or remove it.</p>
+    <div class="mt-4 flex flex-col gap-2.5" id="settings-cards" aria-label="Deck cards"></div>
+    <form class="mt-5" id="rename-card-form">
+        <label class="mb-2 block font-semibold" for="card-name">Selected card name</label>
+        <div class="flex flex-wrap items-center gap-3">
+            <input class="min-w-0 flex-1 border-2 border-ink bg-[#fff4e5] p-2.5" id="card-name" type="text" autocomplete="off" />
+            <button class="border-3 border-ink bg-surface px-4 py-2.5 font-semibold uppercase shadow-[4px_4px_0_0_#3a2415] cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed" type="submit">Rename</button>
+        </div>
+    </form>
+    <div class="my-4 flex flex-wrap items-center gap-3">
+        <button class="border-3 border-ink bg-surface px-[22px] py-3 text-[1.15rem] font-semibold uppercase shadow-[4px_4px_0_0_#3a2415] cursor-pointer transition-[transform,box-shadow] duration-[60ms] ease-[steps(2)] active:translate-[2px] active:shadow-[2px_2px_0_0_#3a2415] disabled:opacity-45 disabled:cursor-not-allowed aria-pressed:bg-selected aria-pressed:outline-2 aria-pressed:outline-win" type="button" id="btn-add-pair">Add card</button>
+        <button class="border-3 border-ink bg-surface px-[22px] py-3 text-[1.15rem] font-semibold uppercase shadow-[4px_4px_0_0_#3a2415] cursor-pointer transition-[transform,box-shadow] duration-[60ms] ease-[steps(2)] active:translate-[2px] active:shadow-[2px_2px_0_0_#3a2415] disabled:opacity-45 disabled:cursor-not-allowed aria-pressed:bg-selected aria-pressed:outline-2 aria-pressed:outline-win" type="button" id="btn-remove-pair">Remove card</button>
+        <button class="border-3 border-ink bg-surface px-[22px] py-3 text-[1.15rem] font-semibold uppercase shadow-[4px_4px_0_0_#3a2415] cursor-pointer transition-[transform,box-shadow] duration-[60ms] ease-[steps(2)] active:translate-[2px] active:shadow-[2px_2px_0_0_#3a2415] disabled:opacity-45 disabled:cursor-not-allowed aria-pressed:bg-selected aria-pressed:outline-2 aria-pressed:outline-win" type="button" id="btn-reorder" aria-pressed="false">Reorder</button>
+        <button class="border-3 border-ink bg-surface px-[22px] py-3 text-[1.15rem] font-semibold uppercase shadow-[4px_4px_0_0_#3a2415] cursor-pointer transition-[transform,box-shadow] duration-[60ms] ease-[steps(2)] active:translate-[2px] active:shadow-[2px_2px_0_0_#3a2415] disabled:opacity-45 disabled:cursor-not-allowed aria-pressed:bg-selected aria-pressed:outline-2 aria-pressed:outline-win" type="button" id="btn-change-card">Change random card</button>
+    </div>
+    <div class="my-4 flex flex-wrap items-center gap-3"><button class="border-3 border-ink bg-surface px-[22px] py-3 text-[1.15rem] font-semibold uppercase shadow-[4px_4px_0_0_#3a2415] cursor-pointer transition-[transform,box-shadow] duration-[60ms] ease-[steps(2)] active:translate-[2px] active:shadow-[2px_2px_0_0_#3a2415] disabled:opacity-45 disabled:cursor-not-allowed aria-pressed:bg-selected aria-pressed:outline-2 aria-pressed:outline-win" type="button" id="btn-restart">Restart game</button></div>
+    <h3>How to play</h3>
+    <p>Choose a card to play against the computer. Matching cards draw. Each card beats the next half of the deck and loses to the previous half.</p>
+    <p>Use any odd number of cards, starting from 3. Add or remove another card after creating an even deck.</p>
+</dialog>
+<dialog class="m-auto max-h-[calc(100dvh_-_40px)] w-[calc(100%_-_40px)] max-w-[520px] overflow-y-auto border-3 border-ink bg-surface p-7 text-ink shadow-[8px_8px_0_0_#3a2415] backdrop:bg-ink/55 [&_p]:mt-5 [&_p]:leading-normal [&_h3]:mt-5 [&_h3]:font-bold [&_h2]:text-2xl [&_h2]:font-bold" id="winner-dialog" aria-labelledby="winner-title">
+    <h2 id="winner-title">Match finished</h2>
+    <p class="whitespace-pre-line" id="final-score"></p>
+    <form method="dialog" class="mt-5 flex flex-wrap justify-center gap-4">
+        <button class="border-3 border-ink bg-surface px-[22px] py-3 text-[1.15rem] font-semibold uppercase shadow-[4px_4px_0_0_#3a2415] cursor-pointer transition-[transform,box-shadow] duration-[60ms] ease-[steps(2)] active:translate-[2px] active:shadow-[2px_2px_0_0_#3a2415] disabled:opacity-45 disabled:cursor-not-allowed aria-pressed:bg-selected aria-pressed:outline-2 aria-pressed:outline-win" type="button" id="btn-play-again">Play again</button>
+    </form>
+</dialog>
+<script src="main.js"></script>
+</body>
+</html>
